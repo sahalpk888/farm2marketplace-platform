@@ -43,7 +43,7 @@ const { userDetails,orderdetails } = useAppContext()
 
            //perform after driver otp sucess status="COMpleted"
         try {
-          await axios.patch(`http://localhost:4000/api/ordercomplete/${orderdetails.orderId}`);
+          await axios.patch(`${import.meta.env.VITE_API_URL}/api/ordercomplete/${orderdetails.orderId}`);
           console.log("✅ Order marked as COMPLETED");
           
           // Clear local state after completion
@@ -78,7 +78,7 @@ const { userDetails,orderdetails } = useAppContext()
         setLoading(true)
         // ✅ FIX 1: Use axios correctly (it returns data directly in res.data)
         const res = await axios.get(
-          `http://localhost:4000/api/order/${userDetails._id}`
+          `${import.meta.env.VITE_API_URL}/api/order/${userDetails._id}`
         );
         
         console.log("📦 Response from server:", res.data);
@@ -132,7 +132,7 @@ const { userDetails,orderdetails } = useAppContext()
 
     try{
 
-      const rep= await axios.patch(`http://localhost:4000/api/order/${orderdetails.orderId}`)
+      const rep= await axios.patch(`${import.meta.env.VITE_API_URL}/api/order/${orderdetails.orderId}`)
       alert(rep.data.message);
 
        setLocalOrderDetails(null);
@@ -148,7 +148,7 @@ const { userDetails,orderdetails } = useAppContext()
 
     try{
 
-      const rep= await axios.patch(`http://localhost:4000/api/ordercomplete/${orderdetails.orderId}`)
+      const rep= await axios.patch(`${import.meta.env.VITE_API_URL}/api/ordercomplete/${orderdetails.orderId}`)
      
     }catch(err){
       console.error("Cancel order failed:", err);

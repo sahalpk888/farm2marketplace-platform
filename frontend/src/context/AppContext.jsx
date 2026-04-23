@@ -33,7 +33,7 @@ export const AppContextProvider=({children})=>{
      const logout = async () => {
             try {
                 const res = await axios.post(
-                    'http://localhost:4000/api/user/logoutuser',
+                    `${import.meta.env.VITE_API_URL}/api/user/logoutuser`,
                     {},
                     { withCredentials: true }
                 )
@@ -93,7 +93,7 @@ export const AppContextProvider=({children})=>{
             const checkSellerAuth = async () => {
                     try {
                         const res = await axios.get(
-                        'http://localhost:4000/api/seller/sellerauth',
+                        `${import.meta.env.VITE_API_URL}/api/seller/sellerauth`,
                         { withCredentials: true }
                         )
 
@@ -117,7 +117,7 @@ export const AppContextProvider=({children})=>{
             const checkAuth = async () => {
                     try {
                             const res = await axios.get(
-                            'http://localhost:4000/api/user/userauth',
+                            `${import.meta.env.VITE_API_URL}/api/user/userauth`,
                             { withCredentials: true }
                             )
 

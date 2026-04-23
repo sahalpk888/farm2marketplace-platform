@@ -75,7 +75,7 @@ const hello=async()=>{
           formData.append("rate", form.rate);
           formData.append("image", form.image); // ⚠️ must match upload.single("image")
 
-            const res=await axios.post('http://localhost:4000/api/seller/selleradd',formData,{
+            const res=await axios.post(`${import.meta.env.VITE_API_URL}/api/seller/selleradd`,formData,{
                  withCredentials: true,
                   headers: {  "Content-Type": "multipart/form-data" }
                  

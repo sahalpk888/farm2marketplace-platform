@@ -41,7 +41,7 @@ const UserSetting = () => {
             setLoading(true)
             try{
                 const res = await axios.get(
-                    'http://localhost:4000/api/user/userauth',
+                    `${import.meta.env.VITE_API_URL}/api/user/userauth`,
                     { withCredentials: true }
                 )
                  console.log('📦 Fetch response:', res.data)  // ADD THIS

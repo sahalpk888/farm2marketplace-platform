@@ -80,7 +80,7 @@ const CategorySubmit = () => {
    
      
             try{
-                const res=await axios.post('http://localhost:4000/api/seller/orderplace',form,{
+                const res=await axios.post(`${import.meta.env.VITE_API_URL}/api/seller/orderplace`,form,{
                      withCredentials: true, // needed if backend sets cookie
                      headers: { 'Content-Type': 'application/json' }
                 })

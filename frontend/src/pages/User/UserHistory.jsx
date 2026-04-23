@@ -19,7 +19,7 @@ const UserHistory = () => {
         setError(null)
 
         const res = await axios.get(
-          `http://localhost:4000/api/orderhistory/${userDetails._id}`
+          `${import.meta.env.VITE_API_URL}/api/orderhistory/${userDetails._id}`
         )
 
         console.log('📦 Order history:', res.data)

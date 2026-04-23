@@ -38,7 +38,7 @@ const UserRegister = () => {
     const handleSubmit=async(e)=>{
         e.preventDefault()
         try{
-            const res=await axios.post('http://localhost:4000/api/user/registeruser',form,{
+            const res=await axios.post(`${import.meta.env.VITE_API_URL}/api/user/registeruser`,form,{
                  withCredentials: true, // needed if backend sets cookie
                  headers: { 'Content-Type': 'application/json' }
             })

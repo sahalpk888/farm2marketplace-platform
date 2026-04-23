@@ -34,7 +34,7 @@ const CategoryDetail = () => {
 
     const fetch= async()=>{
           try{
-              const res = await axios.get(`http://localhost:4000/api/seller/itemdisplay/${item}`,{
+              const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/seller/itemdisplay/${item}`,{
                       withCredentials: true
                     });
 
@@ -52,6 +52,8 @@ const CategoryDetail = () => {
   },[item])
 
   const ok = name.filter((pop) => pop.item === item && pop.qty>0)
+
+  console.log(import.meta.env.VITE_API_URL);
 
   return (
     <div className='grid grid-cols-4 gap-10 mt-10 px-6 '>

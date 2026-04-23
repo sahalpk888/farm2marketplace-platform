@@ -37,14 +37,14 @@ const UserLogin = () => {
     const handleSubmit=async(e)=>{
         e.preventDefault()
         try{
-            const res=await axios.post('http://localhost:4000/api/user/loginuser',form,{
+            const res=await axios.post(`${import.meta.env.VITE_API_URL}/api/user/loginuser`,form,{
                  withCredentials: true, // needed if backend sets cookie
                  headers: { 'Content-Type': 'application/json' }
             })
             if(res.data.success){
                  alert('Login success!');
 
-                 const useres=await axios.get('http://localhost:4000/api/user/userauth',{withCredentials:true})
+                 const useres=await axios.get(`${import.meta.env.VITE_API_URL}/api/user/userauth`,{withCredentials:true})
 
                  if(useres.data.success){
                     console.log('👤 About to save user to context:', useres.data.user) 

@@ -27,7 +27,7 @@ const Seller_track = () => {
 
     const fetch= async()=>{
           try{
-              const res = await axios.get(`http://localhost:4000/api/seller/sellertrack`,{
+              const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/seller/sellertrack`,{
                       withCredentials: true
                     });
 
@@ -81,7 +81,7 @@ const Seller_track = () => {
 
     try{
 
-      const resp=await axios.delete(`http://localhost:4000/api/seller/sellertracked/${id}`,{
+      const resp=await axios.delete(`${import.meta.env.VITE_API_URL}/api/seller/sellertracked/${id}`,{
         withCredentials: true
       });
 

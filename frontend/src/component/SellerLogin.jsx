@@ -32,14 +32,14 @@ const SellerLogin = () => {
       const handleSubmit=async(e)=>{
           e.preventDefault()
           try{
-              const res=await axios.post('http://localhost:4000/api/seller/loginseller',form,{
+              const res=await axios.post(`${import.meta.env.VITE_API_URL}/api/seller/loginseller`,form,{
                    withCredentials: true, // needed if backend sets cookie
                    headers: { 'Content-Type': 'application/json' }
               })
               if(res.data.success){
                    alert('Login success!');
   
-                   const useres=await axios.get('http://localhost:4000/api/seller/sellerauth',{withCredentials:true})
+                   const useres=await axios.get(`${import.meta.env.VITE_API_URL}/api/seller/sellerauth`,{withCredentials:true})
   
                    if(useres.data.success){
                       console.log('👤 About to save user to context:', useres.data.seller) ;

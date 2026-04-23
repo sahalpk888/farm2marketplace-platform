@@ -79,7 +79,7 @@ console.log("👤 userDetails from context:", userDetails);
       });
 
       try {
-        await axios.post("http://localhost:4000/api/order", {
+        await axios.post(`${import.meta.env.VITE_API_URL}/api/order`, {
           orderId: orderRef.current.orderId,
           selectedItem: orderRef.current.selectedItem,
           weightvalue: orderRef.current.weightvalue,

@@ -18,7 +18,7 @@ const Seller_order = () => {
 
     const fetch= async()=>{
           try{
-              const res = await axios.get(`http://localhost:4000/api/seller/sellerfinal`,{
+              const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/seller/sellerfinal`,{
                       withCredentials: true
                     });
 
@@ -52,7 +52,7 @@ const Seller_order = () => {
    try{
        //setOrders(prev => prev.map(o => o._id === id ? { ...o, status: "ACCEPTED" } : o));  //for bg-green after clicking accept butoon
       
-       const res=await axios.put(`http://localhost:4000/api/seller/selleraccept/${id}`,{},{
+       const res=await axios.put(`${import.meta.env.VITE_API_URL}/api/seller/selleraccept/${id}`,{},{
                       withCredentials: true
           });
 
@@ -129,7 +129,7 @@ const Seller_order = () => {
 
   const handleCancel =async (id) =>{
     try {
-        await axios.put(`http://localhost:4000/api/seller/sellercancel/${id}`, {}, {
+        await axios.put(`${import.meta.env.VITE_API_URL}/api/seller/sellercancel/${id}`, {}, {
           withCredentials: true
         });
 
