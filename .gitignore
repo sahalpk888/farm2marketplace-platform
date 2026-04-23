@@ -6,6 +6,10 @@ npm-debug.log
 .env
 .env.*
 
+
+uploads/
+
+
 # build
 dist/
 build/
