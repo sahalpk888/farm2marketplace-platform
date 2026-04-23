@@ -48,7 +48,7 @@ const CategorySubmit = () => {
     category:pro.category,
     item:pro.item,
     weight:qty,
-    dropout:userDetails.location,
+    dropout:userDetails?.location || null,
     productid:pro._id
 
   })
@@ -71,6 +71,14 @@ const CategorySubmit = () => {
         dropout: userDetails.location
       }));
     }, [userDetails]);
+
+    if (!pro ) {
+  return (
+    <div className="text-center mt-20 text-xl">
+      Loading...
+    </div>
+  )
+}
 
 
 
@@ -125,8 +133,8 @@ const CategorySubmit = () => {
                 Fresh
               </span>
             </div>
-            <p className="text-sm text-gray-500">Seller Name: <span className="text-gray-800">{pro.sellerId.name}</span></p>
-            <p className="text-sm text-gray-500">Location: <span className="text-gray-800 capitalize">{pro.sellerId.location.address}</span></p>
+            <p className="text-sm text-gray-500">Seller Name: <span className="text-gray-800">{pro.sellerId?.name || "no addreess"}</span></p>
+            <p className="text-sm text-gray-500">Location: <span className="text-gray-800 capitalize">{pro.sellerId?.location?.address || "no address"}</span></p>
           </div>
         </div>
 
