@@ -1,0 +1,114 @@
+1️⃣ Frontend (React)
+jsx
+Copy
+Edit
+// App.js
+import React, { useState } from "react";
+
+function App() {
+  const [file, setFile] = useState(null);
+  const [data, setData] = useState(null);
+
+  const uploadFile = async () => {
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const res = await fetch("http://localhost:5000/upload-license", {
+      method: "POST",
+      body: formData
+    });
+
+    const json = await res.json();
+    setData(json);
+  };
+
+  return (
+    <div>
+      <input type="file" onChange={(e) => setFile(e.target.files[0])} />
+      <button onClick={uploadFile}>Upload</button>
+
+      {data && (
+        <pre>{JSON.stringify(data, null, 2)}</pre>
+      )}
+    </div>
+  );
+}
+
+export default App;
+2️⃣ Backend (Node.js + Express)
+js
+Copy
+Edit
+// server.js
+import express from "express";
+import multer from "multer";
+import { v2 as cloudinary } from "cloudinary";
+import { createWorker } from "tesseract.js";
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+dotenv.config();
+
+const app = express();
+const upload = multer({ dest: "uploads/" });
+
+// Cloudinary config
+cloudinary.config({
+  cloud_name: process.env.CLOUD_NAME,
+  api_key: process.env.CLOUD_KEY,
+  api_secret: process.env.CLOUD_SECRET
+});
+
+// MongoDB schema
+mongoose.connect(process.env.MONGO_URI);
+const LicenseSchema = new mongoose.Schema({
+  name: String,
+  licenseId: String,
+  dob: String,
+  imageUrl: String
+});
+const License = mongoose.model("License", LicenseSchema);
+
+// Upload endpoint
+app.post("/upload-license", upload.single("image"), async (req, res) => {
+  try {
+    // 1️⃣ Upload to Cloudinary
+    const result = await cloudinary.uploader.upload(req.file.path);
+
+    // 2️⃣ Run OCR
+    const worker = await createWorker("eng");
+    const { data } = await worker.recognize(result.secure_url);
+    await worker.terminate();
+
+    // 3️⃣ Extract details (example regex)
+    const nameMatch = data.text.match(/Name:\s*(.*)/i);
+    const licenseMatch = data.text.match(/DL\s*No[:\s]*([A-Z0-9]+)/i);
+    const dobMatch = data.text.match(/DOB[:\s]*([\d-]+)/i);
+
+    // 4️⃣ Save to DB
+    const license = await License.create({
+      name: nameMatch ? nameMatch[1] : "",
+      licenseId: licenseMatch ? licenseMatch[1] : "",
+      dob: dobMatch ? dobMatch[1] : "",
+      imageUrl: result.secure_url
+    });
+
+    res.json(license);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+app.listen(5000, () => console.log("Server running on port 5000"));
+3️⃣ How it flows
+React sends file → /upload-license.
+
+Backend uploads to Cloudinary.
+
+Backend runs OCR using tesseract.js.
+
+Extracts name, licenseId, dob from text.
+
+Saves everything in MongoDB.
+
+Sends JSON back → React displays.

@@ -1,0 +1,360 @@
+import React from 'react'
+/* import { io } from "socket.io-client"; */
+import { useParams } from "react-router-dom";
+import { useEffect, useRef,useState} from 'react';
+import { GoogleMap, Marker, Polyline } from "@react-google-maps/api";
+import socket from './Socket';
+
+/* const socket = io("http://localhost:4000"); */
+
+
+
+
+const TestDriver = () => {
+
+
+
+  const{driverId}=useParams()
+   /* const{id}=useParams() */ 
+
+   
+
+  /* --------------------------------------------------------------------------------------------- */
+
+
+
+   const containerStyle = {
+    width: "100%",
+    height: "400px", // or "100vh" if you want full screen
+  };
+
+
+
+  const inputRef = useRef(null);
+   const [location, setLocation] = useState({
+    address: '',
+    lat: null,
+    lng: null
+  });
+  const [loc,setloc]=useState(null)
+  const[RideData,setRideData]=useState(null)
+  const[Activer,setActiver]=useState(false)
+  const [showFinalForm, setShowFinalForm] = useState(false);
+
+  
+
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${import.meta.env.VITE_GOOGLE_API}&libraries=places`;
+    script.async = true;
+    script.onload = () => {
+      const autocomplete = new window.google.maps.places.Autocomplete(inputRef.current);
+      
+      autocomplete.addListener('place_changed', () => {
+        const place = autocomplete.getPlace();
+        console.log('Selected place:', place);
+
+        if (place.geometry) {
+            const locationData = {
+            address: place.formatted_address,
+            lat: place.geometry.location.lat(),
+            lng: place.geometry.location.lng()
+            };
+
+            setLocation(locationData);
+            console.log('Selected place:', locationData);
+
+            // ✅ Emit the driver's online status and location to backend
+            socket.emit("driverOnline", {
+                driverId,
+                lat: locationData.lat,
+                lng: locationData.lng
+            });
+        }
+        });
+      
+    };
+    document.head.appendChild(script);
+  }, [driverId]);
+
+  const handleInputChange = () => {
+    setLocation({
+      address: '',
+      lat: null,
+      lng: null
+    });
+  };
+
+  /* --------------------------------------------------------------------- */
+
+   
+    
+
+    useEffect(() => {
+  /*   // Mark driver online
+    socket.emit("driverOnline", { driverId: driverId });
+
+    // Listen for new rides
+    socket.on("newRide", (data) => {
+      alert(`🚖 New ride request: `);
+    });
+
+    // Cleanup listener on unmount
+    return () => socket.off("newRide"); */
+    if (!driverId) return;
+
+  // Make sure we only emit when socket is connected
+    socket.on("connect", () => {
+      console.log("✅ Socket connected:", socket.id);
+      socket.emit("driverOnline", { driverId });
+    });
+
+    socket.on("disconnect", () => {
+      console.warn("❌ Socket disconnected");
+    });
+
+    socket.on("newRide", (data) => {
+      console.log("📩 newRide received:", data);
+      setRideData(data);
+      
+      
+      /* alert(`🚖 New ride request:\nPickup: ${data.pickup}\nLat: ${data.lat}\nLng: ${data.lng}`); */
+      /* alert(`🚖 New ride request:\nPickup:`); */     /////////////////////////////////////////////////////////////////////
+    });
+
+    return () => {
+      socket.off("connect");
+      socket.off("disconnect");
+      socket.off("newRide");
+    };
+  }, [driverId]);
+
+   /* const doit=async()=>{
+    try{
+      const res=await fetch("http://localhost:4000/api/driver/updatedriver",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({driverId,...location})
+      })
+      const data = await res.json();
+      if (data.success) {
+       
+        console.log("Updated driver:");
+      }else {
+       console.log("Update failed: " + (data.message || "unknown"));
+      }
+    }
+    catch (err) {
+      console.error("Update error:", err);
+      
+    }
+
+
+  }  */
+ const doit = async () => {
+  console.log("Submit clicked");
+  console.log("driverId:", driverId);
+  console.log("location:", location);
+  
+
+  if (!driverId || !location.lat || !location.lng) {
+    console.warn("Missing driverId or location, skipping fetch");
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:4000/api/driver/updatedriver", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ driverId, ...location })
+    });
+
+    const data = await res.json();
+    console.log("Response from backend:", data);
+
+    if (RideData) {
+      socket.emit("rideAccepted", {
+        userId: RideData.userId,   // must come from ride request data
+        driverId: driverId,
+      });
+      alert("✅ You confirmed the ride — user will be notified!");
+    }
+
+  } catch (err) {
+    console.error("Update error:", err);
+  }
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+  const isReady=location.lat &&location.lng && RideData?.pickupLat && RideData?.pickupLng;
+
+  if(RideData){
+    console.log("WElcome : __________________: ",RideData)
+  }
+  else{
+    console.log("BADDDDDDD LUVKKKKKKKKKKKK")
+  }
+
+
+
+
+
+
+
+
+
+/* //////////////////////////////////////////////////////////////////////////////////////////////////////////////// */
+
+
+  return (
+    <div style={{ padding: "20px" }}>
+        {
+          !Activer &&(
+               <div>
+                    <h2>Driver Dashboard</h2>
+                  <p>Driver {driverId} is online ✅</p>
+
+                  
+
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    placeholder="Enter your location"
+                    className="w-50 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    onChange={handleInputChange}
+                  />
+                  <button onClick={doit} className='w-30 h-10 bg-red-500'>Submit</button> 
+                </div>
+
+               
+              
+
+          )
+        }
+
+        {/* ------------------------------- */}
+        {showFinalForm && RideData && (
+          <div className="p-5 bg-gray-100 rounded-lg mt-5 mb-5 shadow ">
+            <h2 className="text-2xl font-bold mb-4 text-center">Ride Details</h2>
+
+            <div className='flex justify-evenly'>
+                  <div>
+                  <p className="text-xl mb-2 text-primary">Driver ID :  <span className=' p-2 bg-green-500 text-white rounded'>{driverId}</span></p>
+                  <p className="text-xl mb-2 text-primary mt-5">Pickup : <span className='p-2 bg-green-500 text-white rounded'>{RideData.pickup}</span></p>
+                  <p className="text-xl mb-2 text-primary mt-5">Dropout : <span className='p-2 bg-green-500 text-white rounded'>{RideData.dropout}</span></p>
+                </div>
+                <div>
+                  <p className="text-xl mb-2 text-primary">Distance : <span className='p-2 bg-green-500 text-white rounded'>{RideData.bestRoute.distanceText} </span></p>
+                  <p className="text-xl mb-2 text-primary mt-5">Duration : <span className='p-2 bg-green-500 text-white rounded'>{RideData.bestRoute.durationText}</span> </p>
+                  
+                </div>
+            </div>
+
+            
+
+            
+          </div>
+        )}
+
+
+
+        {/* ---------------------------------- */}
+
+      {
+        !Activer && (
+          <div className='flex items-center justify-center'>
+            <div className='w-100 h-60 bg-red-200'>
+              {
+                RideData?(
+                  <>
+                    <h1 className='text-center text-2xl font-bold bg-primary'>Orders</h1>
+                    <p className='text-xl text-primary p-5'>Pickup: <span className='text-primary-dull'>{RideData.pickup}</span></p>
+                    <p className='text-xl text-primary p-5  '>Dropout: <span className='text-primary-dull'>{RideData.dropout}</span></p>
+                    
+
+                    <div className='flex items-center justify-center'>
+                      <button className='w-30 h-10 bg-red-500 text-center ' 
+                        onClick={()=>{
+                          socket.emit("rideAccepted", {
+                            /* userId: RideData.userId, // make sure this exists in RideData */
+                            userId: "user1",  // must match what the user emitted
+                            driverId: driverId
+                          });
+                          setActiver(true)
+                          setShowFinalForm(true);
+                          
+                          /* alert("✅ Ride accepted — user will be notified!"); */
+                      }}>Submit</button>
+                    </div>
+                  
+                  </>
+                ):(
+                  <p>No Content</p>
+                )
+              }
+            </div>
+          </div>
+        )
+      }
+      {
+        isReady?(
+          <GoogleMap
+          mapContainerStyle={containerStyle}
+          center={{ lat: location.lat, lng: location.lng }}
+          zoom={7}
+        >
+            
+            {/* Pickup Marker */}
+          <Marker position={{ lat: location.lat, lng: location.lng }} label="P" />
+
+          {/* Drop Marker */}
+          <Marker position={{ lat: RideData.pickupLat, lng: RideData.pickupLng }} label="D" />
+
+
+          <Polyline
+                path={[
+                  { lat: location.lat, lng: location.lng },        // driver current OR pickup
+                  { lat: RideData.pickupLat, lng: RideData.pickupLng } // user pickup
+                ]}
+                options={{
+                  strokeColor: "#0000FF",
+                  strokeOpacity: 1,
+                  strokeWeight: 4
+                }}
+            />
+
+
+        </GoogleMap>
+        ):(
+          <p>LOading..........</p>
+        )
+      }
+
+
+      {
+        showFinalForm && (
+          <div className='w-full h-50 '>
+              <h1 className='pt-10 text-2xl font-bold'>Location</h1>
+
+              <div className='flex pt-10'>
+                  <p className='p-2'>Otp at Pickup : </p>
+                  <button className='p-2 bg-green-500 text-white rounded'>Send OTP</button>
+              </div>
+              <div className='flex pt-10'>
+                  <p className='p-2'>Otp at Dropout : </p>
+                  <button className='p-2 bg-green-500 text-white rounded'>Send OTP</button>
+              </div>
+
+
+          </div>
+        )
+      }
+
+    </div>
+  )
+}
+
+export default TestDriver

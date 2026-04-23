@@ -1,0 +1,30 @@
+
+
+version: "3.9"
+
+services:
+
+  backend:
+    build: ./server
+    ports:
+     - "5000:5000"
+    env_file:
+       - ./server/.env
+    volumes:
+      - ./server:/truck
+      - /truck/node_modules
+    command: npm run server
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./frontend/.env.docker
+    volumes:
+      - ./frontend:/truck
+      - /truck/node_modules
+    command: npm run dev -- --host
+    depends_on:
+     - backend
+    

@@ -1,0 +1,350 @@
+import React from 'react'
+import { useEffect } from 'react'
+import { useState } from 'react'
+import { useRef } from 'react'
+/* import {io} from "socket.io-client" */
+
+import socket from './Socket';
+
+
+
+
+const TestUser = () => {
+
+    const[pickup,setPickup]=useState("")
+    const[dropout,setDropout]=useState("")
+
+    const inputRef = useRef(null);
+       const [location, setLocation] = useState({
+        address: '',
+        lat: null,
+        lng: null
+    });
+
+    /* const socket=io("http://localhost:4000") */
+
+    useEffect(()=>{
+
+        /* socket.on("newRide",(data)=>{alert(`🚖 Driver received your request: ${data.Pickup} → ${data.Dropout}`);}) */
+        socket.on("rideConfirmed", (data) => {
+        alert(data.message);
+    });
+        return () => socket.off("newRide");
+
+    },[])
+
+    const fetchRoutes = async (origin,destination) => {
+
+      if (!origin || !destination) return;
+      try{
+          const res = await axios.get("http://localhost:4000/api/driver/routemap", {
+            params: { origin, destination }
+          });
+      
+      
+      const analyse=res.data.map(res=>{
+        const distance=res.legs[0].distance.value/1000;  //m-->km
+        const duration=res.legs[0].duration.value/3600;   //s -->hr
+        const score=distance*0.5 + duration*0.5;
+        return{
+          summary:res.summary,
+          distanceText: res.legs[0].distance.text,
+          durationText: res.legs[0].duration.text,
+          distance,
+          duration,
+          score
+
+        }
+      })
+      const best=analyse.reduce((a,b)=>(a.score<b.score?a:b))
+      setRoutes(analyse)
+      console.log("Best route --->", best);
+    }catch(err){
+         console.error("Failed to fetch routes:", err);
+          alert("Failed to calculate routes. Please try again.");
+    };
+
+    const sendRequest=()=>{
+        /* socket.emit("rideRequest",{pickup,dropout,lat:location.lat,lng:location.lng})
+        alert(`✅ Ride request sent: ${pickup} ${location.lat} ${location.lng} → ${dropout}`); */
+
+        if (!pickup || !dropout || !pickupCoords || !dropoutCoords) {
+          alert("Please select both pickup and dropout locations");
+          return;
+        }
+
+        if (!bestRoute) {
+          alert("Calculating best route... Please wait.");
+          return;
+        }
+
+        socket.emit("rideRequest", {
+          pickup,
+          dropout,
+          pickupLat: pickupCoords.lat,
+          pickupLng: pickupCoords.lng,
+          dropoutLat: dropoutCoords.lat,
+          dropoutLng: dropoutCoords.lng,
+          bestRoute: {
+            summary: bestRoute.summary,
+            distance: bestRoute.distanceText,
+            duration: bestRoute.durationText,
+            score: bestRoute.score
+          }
+        });
+
+        alert(`✅ Ride request sent:\n${pickup} → ${dropout}\nBest Route: ${bestRoute.summary}\nDistance: ${bestRoute.distanceText}, Duration: ${bestRoute.durationText}`);
+    }
+
+
+
+    /* ------------------------------------- */
+    useEffect(() => {
+        const script = document.createElement('script');
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${import.meta.env.VITE_GOOGLE_API}&libraries=places`;
+        script.async = true;
+        
+        script.onload = () => {
+          // Pickup autocomplete
+          const pickupAutocomplete = new window.google.maps.places.Autocomplete(inputRef.current);
+          pickupAutocomplete.addListener('place_changed', () => {
+            const place = pickupAutocomplete.getPlace();
+            if (place.geometry) {
+              const coords = {
+                lat: place.geometry.location.lat(),
+                lng: place.geometry.location.lng()
+              };
+              setPickup(place.formatted_address);
+              setPickupCoords(coords);
+              
+              // Fetch routes if both locations are set
+              if (dropoutCoords) {
+                const origin = `${coords.lat},${coords.lng}`;
+                const destination = `${dropoutCoords.lat},${dropoutCoords.lng}`;
+                fetchBestRoute(origin, destination);
+              }
+            }
+          });
+
+          // Dropout autocomplete
+          const dropoutAutocomplete = new window.google.maps.places.Autocomplete(dropoutRef.current);
+          dropoutAutocomplete.addListener('place_changed', () => {
+            const place = dropoutAutocomplete.getPlace();
+            if (place.geometry) {
+              const coords = {
+                lat: place.geometry.location.lat(),
+                lng: place.geometry.location.lng(),
+              };
+              setDropout(place.formatted_address);
+              setDropoutCoords(coords);
+              
+              // Fetch routes if both locations are set
+              if (pickupCoords) {
+                const origin = `${pickupCoords.lat},${pickupCoords.lng}`;
+                const destination = `${coords.lat},${coords.lng}`;
+                fetchBestRoute(origin, destination);
+              }
+            }
+          });
+        };
+        
+        document.head.appendChild(script);
+      }, [pickupCoords, dropoutCoords]);
+    
+   /*  useEffect(() => {
+        const script = document.createElement('script');
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${import.meta.env.VITE_GOOGLE_API}&libraries=places`;
+        script.async = true;
+        script.onload = () => {
+          
+          const pickupAutocomplete = new window.google.maps.places.Autocomplete(inputRef.current);
+          pickupAutocomplete.addListener('place_changed', () => {
+            const place = autocomplete.getPlace();
+            console.log('Selected place:', place);
+            // Use place.formatted_address, place.geometry.location, etc.
+             // if (place.geometry) {
+             //// const locationData = {
+               // address: place.formatted_address,
+              //  lat: place.geometry.location.lat(),
+              // lng: place.geometry.location.lng()
+              //}; 
+
+              if(place.geometry){
+                const coords={
+                  lat:place.geometry.location.lat(),
+                  lng:place.geometry.location.lng(),
+                }
+              }
+
+              setPickup(place.formatted_address);
+              setPickupCoords(coords)
+              if (dropoutCoords) {
+              const origin = `${coords.lat},${coords.lng}`;
+              const destination = `${dropoutCoords.lat},${dropoutCoords.lng}`;
+              fetchBestRoute(origin, destination);
+            }
+              
+             /*  setPickup(locationData);
+              console.log('USER -->Selected place:', locationData); */
+              
+      
+          /* const dropoutAutocomplete = new window.google.maps.places.Autocomplete(dropoutRef.current);
+          dropoutAutocomplete.addListener('place_changed', () => {
+            const place = dropoutAutocomplete.getPlace();
+            if (place.geometry) {
+              const coords = {
+                lat: place.geometry.location.lat(),
+                lng: place.geometry.location.lng()
+              };
+              setDropout(place.formatted_address);
+              setDropoutCoords(coords);
+              
+              // Fetch routes if both locations are set
+              if (pickupCoords) {
+                const origin = `${pickupCoords.lat},${pickupCoords.lng}`;
+                const destination = `${coords.lat},${coords.lng}`;
+                fetchBestRoute(origin, destination);
+              }
+            }
+          });
+  
+        document.head.appendChild(script);
+      }, [pickupCoords, dropoutCoords]); */ 
+
+      
+
+  return (
+    <div>
+       <div style={{ padding: "20px" }}>
+            <h2>User Ride Request</h2>
+            <input
+               ref={inputRef}
+                type="text"
+                placeholder="Pickup"
+                value={pickup}
+                onChange={(e) => setPickup(e.target.value)}
+            />
+            <br />
+            <input
+                type="text"
+                placeholder="Dropout"
+                value={dropout}
+                onChange={(e) => setDropout(e.target.value)}
+            />
+            <br />
+            <button onClick={sendRequest}>Send Ride Request</button>
+        </div>
+    </div> 
+        
+  )
+}}
+
+export default TestUser
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+import { GoogleMap, Marker, Polyline } from "@react-google-maps/api";
+
+const RouteMap = () => {
+  
+   const ride={
+    pickup: { lat: 9.9312, lng: 76.2673 },
+    drop: { lat: 13.0827, lng: 80.2707 },
+    bestRoute: {
+      pathCoords:[
+        { lat: 9.9312, lng: 76.2673 }, // Kochi
+        { lat: 10.1, lng: 76.8 },
+        { lat: 10.9, lng: 77.5 },
+        { lat: 11.6, lng: 78.1 },
+        { lat: 12.3, lng: 79.0 },
+        { lat: 12.8, lng: 79.7 },
+        { lat: 13.0827, lng: 80.2707 }, // Chennai
+      ]
+    }
+   }
+   const { pickup, drop, bestRoute } = ride;
+  return (
+  
+    
+    <GoogleMap
+      zoom={7}
+      center={pickup}
+      mapContainerStyle={{ height: "100vh", width: "100%" }}
+    >
+      {/* Markers for pickup and drop */}
+      <Marker position={pickup} label="Pickup" />
+      <Marker position={drop} label="Drop" />
+
+      {/* Draw polyline for best route */}
+      <Polyline
+        path={bestRoute.pathCoords}
+        options={{
+          strokeColor: "#007BFF",
+          strokeOpacity: 0.8,
+          strokeWeight: 6,
+        }}
+      />
+    </GoogleMap>
+  ); 
+   
+};
+
+export default RouteMap;
