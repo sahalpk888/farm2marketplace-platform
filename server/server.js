@@ -8,7 +8,7 @@ import driverRouter from './routes/driverRouter.js'
 /*  */
 import { Server } from 'socket.io';
 import http from 'http';
-import Driver from './models/Driver.js';
+import Driver from './models/driver.js';
 import setupOtpHandlers from './otpHandlers.js'
 import connectCloudinary from './configs/cloudinary.js'
 import Driverreg from './models/driver_register.js'
