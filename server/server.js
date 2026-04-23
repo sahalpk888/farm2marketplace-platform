@@ -594,4 +594,4 @@ socket.on("rideRequest", async (data) => {
 })
  */
  // ✅ Create HTTP server from Express app
-httpServer.listen(port, () => console.log(`Server Listening running on port ${port}............`));
+httpServer.listen(port,"0.0.0.0", () => console.log(`Server Listening running on port ${port}............`));
