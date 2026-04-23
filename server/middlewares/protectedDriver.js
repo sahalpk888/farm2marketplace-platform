@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
-import Driverreg from "../models/Driver.js";
+import DriverRegister from "../../frontend/src/pages/driverRegister.jsx";
+
 
 const protectDriver=async(req,res,next)=>{   /////////////// used for mobile app
     try{
@@ -19,7 +20,7 @@ const protectDriver=async(req,res,next)=>{   /////////////// used for mobile app
 
 
      // ✅ IMPORTANT: Fetch the full driver object from database
-    const driver = await Driverreg.findById(decode.id);
+    const driver = await DriverRegister.findById(decode.id);
 
 
      if (!token) {
