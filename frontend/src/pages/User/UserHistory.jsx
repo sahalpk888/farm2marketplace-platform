@@ -36,7 +36,7 @@ const UserHistory = () => {
     const hello=async()=>{
       try{
 
-        const resp=await axios.get(`http://localhost:4000/api/seller/userhistory`, {withCredentials: true,});
+        const resp=await axios.get(`${import.meta.env.VITE_API_URL}/api/seller/userhistory`, {withCredentials: true,});
         setOrders(resp.data)
         console.log(resp)
 
@@ -74,7 +74,7 @@ const UserHistory = () => {
     )
   }
 
- y
+ 
   return (
     <div>
       <h1 className="text-3xl text-center mt-6 font-bold">

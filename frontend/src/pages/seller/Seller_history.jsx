@@ -115,7 +115,7 @@ const Seller_History = () => {
       try {
         setOrdersLoading(true)
         setError(null)
-        const resp = await axios.get(`${import.meta.env.VITE_API_URL}/api/seller/userhistory`, {
+        const resp = await axios.get(`${import.meta.env.VITE_API_URL}/api/seller/sellerfinal`, {
           withCredentials: true,
         })
         setOrders(resp.data || [])

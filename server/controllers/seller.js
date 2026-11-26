@@ -25,8 +25,6 @@ export const register_seller=async(req,res)=>{
 
         res.cookie('token_seller',token_val_seller,{
             httpOnly:true,    //prevent acees cookie
-            //secure:process.env.NODE_ENV==='production',    //use secure when production
-            //sameSite:process.env.NODE_ENV==='production'?'none':'strict',   //CSRF protection
               secure: false,        // because you're using HTTP
                 sameSite: "lax",
             maxAge: 7*24*60*60*1000,    //cookie expires 
@@ -69,8 +67,6 @@ export const seller_login=async(req,res)=>{
 
         res.cookie('token_seller',token_val_seller,{
             httpOnly:true,    //prevent acees cookie
-            //secure:process.env.NODE_ENV==='production',    //use secure when production
-            //sameSite:process.env.NODE_ENV==='production'?'none':'strict',   //CSRF protection
               secure: false,        // because you're using HTTP
                 sameSite: "lax",
             maxAge: 7*24*60*60*1000,    //cookie expires 

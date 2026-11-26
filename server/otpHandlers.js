@@ -53,6 +53,15 @@ export default function setupOtpHandlers(socket,io,userSockets,sellerSockets){
 
                 delete otpStore[orderId]; // ✅ important
 
+                
+                        // ✅ ADD THIS - mark order as completed
+        await sellerProduct.findOneAndUpdate(
+            { orderId },
+            { status: "ACCEPTED" }
+        );
+
+
+
                  socket.emit("otpVerificationResult", { 
                     success: true, 
                     message: "OTP verified successfully!" 
@@ -113,6 +122,16 @@ export default function setupOtpHandlers(socket,io,userSockets,sellerSockets){
 
                         // ✅ delete OTP
                         delete otpStore[orderId];
+
+
+                        // ✅ ADD THIS - mark order as completed
+        await sellerProduct.findOneAndUpdate(
+            { orderId },
+            { status: "COMPLETED" }
+        );
+
+
+        
 
                         // 3️⃣ Respond to driver
                         socket.emit("LastotpResult", {

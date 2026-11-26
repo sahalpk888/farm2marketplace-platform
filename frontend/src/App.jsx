@@ -46,6 +46,7 @@ import CategoryDetail from './component/CategoryDetail'
 import CategorySubmit from './component/CategorySubmit'
 import UserBrowse from './pages/User/UserBrowse'
 import Notification from './pages/User/Notification'
+import AiOrder from './pages/User/AiOrder'
 
 
 
@@ -88,6 +89,7 @@ function App() {
          <Route path="/product/:category/:item" element={<CategoryDetail/>} /> 
          <Route path="/order/:item" element={<CategorySubmit/>} /> 
 
+
         <Route path='/admin/:driverId'  element={<Dashboard/>}  >
             <Route index  element={<HomeAdmin/>}/>
             <Route path='orders'  element={<Orders/>}/>
@@ -100,6 +102,7 @@ function App() {
               <Route path='order'  element={<User_track/>}/>
              <Route path='history'  element={<UserHistory/>}/>
              <Route path='notify'  element={<Notification/>}/>
+             <Route path='ai'  element={<AiOrder/>}/>
               <Route path='userchat'  element={<UserChat/>}/>
               <Route path='settings'  element={<UserSetting/>}/>
               <Route path='browse'  element={<UserBrowse/>}/>

@@ -13,6 +13,7 @@ const UserPage = () => {
     {name:"Notify",path:"/user/notify"},
     {name:"Track Order",path:"/user/order"},
     {name:"History",path:"/user/history"},
+    {name:"AI Order",path:"/user/ai"},
     {name:"Chat",path:"/user/userchat"},
     {name:"Settings",path:"/user/settings"},
   

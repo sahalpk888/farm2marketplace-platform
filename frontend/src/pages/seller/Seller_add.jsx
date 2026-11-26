@@ -14,7 +14,9 @@ const Seller_add = () => {
       
     })
 
-    const [ok,setOk]=useState(false)
+    const [ok,setOk]=useState(false);
+     const [loading, setLoading] = useState(false);
+     const[data,setData]=useState(null)
  
 
     const{items,setItems,navigate}=useAppContext()
@@ -108,6 +110,36 @@ const handleSubmit=(e)=>{
 const handleImage=(e)=>{
   setForm({...form,image:e.target.files[0]})
 
+}
+
+const getRate=async()=>{
+  console.log(form.item);
+
+  setLoading(true);
+   try{
+                const res=await axios.post(`${import.meta.env.VITE_API_URL}/api/ai/getprice`,{product:form.item},{
+                     withCredentials: true, // needed if backend sets cookie
+                     headers: { 'Content-Type': 'application/json' }
+                })
+                if(res.data.success){
+                     
+                     console.log(res.data.suggested_price)
+                     setLoading(false)
+                     setData(res.data.suggested_price)
+    
+    
+    
+    
+    
+                     
+                }else {
+                    alert(res.data.message || ' failed')
+                }
+    
+    
+            }catch(err){
+                console.error(err)
+            }
 }
 
 
@@ -221,6 +253,30 @@ const handleImage=(e)=>{
                               <label className='mt-5'>Enter Rs per kg :</label>
                               <input type='number' name='rate' value={form.rate} onChange={handleSubmit} className="flex-1 min-w-0 px-3 py-2.5 border border-gray-300 rounded-r-xl text-sm focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100" />
                         </div>
+
+                        { data ?(
+                          
+                          <div className='bg-green-200 rounded-lg w-100 text-center items-center flex justify-center gap-3 flex-col'>
+                                  <p className='font-bold'>Suggested price is: {data} rs</p>
+                              
+                            </div>
+
+                        ):loading ?(
+                          
+                            <div className=' w-100 bg-red-100 text-center items-center flex justify-center  flex-col '>
+                                 <p className='flex   p-5'>Loading</p>
+                                  <div className="w-9 h-9 border-4 border-slate-200 border-t-blue-500 rounded-full animate-spin" />
+                            </div>
+                            
+
+                           
+                        ):(
+                           <div className='bg-green-200 rounded-lg w-100 text-center items-center flex justify-center gap-3 flex-col'>
+                                  <p className='font-bold'>Didn't know the real rate?</p>
+                                  <button className='bg-blue-400 font-semibold rounded-lg w-40 ' onClick={getRate}>Price Suggestion</button>
+                            </div>
+                        )
+                        }
                    
                         
 

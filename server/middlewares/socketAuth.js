@@ -1,48 +1,70 @@
-// middlewares/socketAuth.js
 
-import { parse } from "cookie"
-import jwt from "jsonwebtoken"
+import jwt from "jsonwebtoken";
+import { parse } from "cookie";
 
 const socketAuth = (socket, next) => {
   try {
+    // Driver mobile app authentication
+    const authToken = socket.handshake.auth?.token;
 
-    // Step 1 - get raw cookie string from socket handshake
-    const rawCookie = socket.handshake.headers.cookie
-    console.log("raw cookie:", rawCookie)
-    // "token=eyJhbGciOiJIUzI1NiJ9..."
+    if (authToken) {
+      const decoded = jwt.verify(
+        authToken,
+        process.env.JWT_SECRET_API
+      );
 
-    // Step 2 - check if cookie exists
-    if (!rawCookie) {
-      //return next(new Error("No cookie found - please login"))
-      return next()
+      socket.data.userId = decoded.id;
+      socket.data.role = "driver";
+
+      console.log("✅ Driver socket authenticated:", decoded.id);
+      return next();
     }
 
-    // Step 3 - parse cookie string into object
-    const cookies = parse(rawCookie)
-    // cookies = { token: "eyJhbGci..." }
+    // Read browser cookies
+    const cookies = parse(
+      socket.handshake.headers.cookie || ""
+    );
 
-    // Step 4 - get the token
-    const token = cookies.token
+    // Seller authentication
+    const sellerToken = cookies.token_seller;
 
-    if (!token) {
-      return next(new Error("No token found - please login"))
+    if (sellerToken) {
+      const decoded = jwt.verify(
+        sellerToken,
+        process.env.JWT_SECRET
+      );
+
+      socket.data.sellerId = decoded.sellerid;
+      socket.data.role = "seller";
+
+      console.log("✅ Seller socket authenticated:", decoded.sellerid);
+      return next();
     }
 
-    // Step 5 - verify token (same as your authuser.js)
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
-    // decoded = { id: "user123abc", iat: ..., exp: ... }
+    // Buyer/User authentication
+    const userToken = cookies.token;
 
-    // Step 6 - save userId on socket (same as req.userId in authuser.js)
-    socket.data.userId = decoded.id
+    if (userToken) {
+      const decoded = jwt.verify(
+        userToken,
+        process.env.JWT_SECRET
+      );
 
-    console.log("✅ Socket authenticated:", decoded.id)
+      socket.data.userId = decoded.id;
+      socket.data.role = "user";
 
-    next() // allow connection
+      console.log("✅ User socket authenticated:", decoded.id);
 
-  } catch (err) {
-    console.log("❌ Socket auth failed:", err.message)
-    next(new Error("Authentication failed"))
+      
+      return next();
+    }
+
+    return next(new Error("No valid socket token provided"));
+
+  } catch (error) {
+    console.log("❌ Socket authentication failed:", error.message);
+    return next(new Error("Authentication failed"));
   }
-}
+};
 
-export default socketAuth
+export default socketAuth;

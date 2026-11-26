@@ -52,29 +52,30 @@ export const AppContextProvider=({children})=>{
                 alert('Logout failed')
             }
         }
+// Register buyer socket
+useEffect(() => {
+  if (!userDetails?._id) return;
 
-        // Register user online
-          useEffect(() => {
-                if (!userDetails?._id) return;
-            
-                const userId = userDetails._id;
-            
-                const registerUser = () => {
+  const userId = userDetails._id;
 
-                socket.emit("UserOnline", { userId });
+  const registerUser = () => {
+    console.log("🟢 Registering buyer:", userId);
+    console.log("🟢 Buyer socket ID:", socket.id);
 
-                console.log("✅ UserOnline emitted for:", userId);
+    socket.emit("UserOnline", { userId });
+  };
 
-                };
+  if (socket.connected) {
+    registerUser();
+  }
 
-            
-                if (socket.connected) registerUser();
-                socket.on("connect", registerUser);
-            
-                return () => {
-                socket.off("connect", registerUser);
-                };
-          }, [userDetails?._id]);
+  socket.on("connect", registerUser);
+
+  return () => {
+    socket.off("connect", registerUser);
+  };
+
+}, [userDetails?._id]);
 
       
 
