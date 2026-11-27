@@ -27,7 +27,7 @@ const Notification = () => {
 
     const handlePickupConfirmed = (data) => {
       console.log("✅ PICKUP CONFIRMED:", data);
-      alert("🎉 " + data.message);
+      alert("🎉 " + data.message);  
       setOtp(data.message)
     };
 
